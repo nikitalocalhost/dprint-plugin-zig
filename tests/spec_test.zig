@@ -60,15 +60,15 @@ fn checkSpec(gpa: std.mem.Allocator, zig_exe: []const u8, specs_dir: std.Io.Dir,
 
     switch (result) {
         .no_change => {
-            try testing.expect(zig_fmt.term.success());
+            try testing.expectEqual(std.process.Child.Term.success, zig_fmt.term);
             try testing.expectEqualStrings(input, zig_fmt_output);
         },
         .changed => |text| {
-            try testing.expect(zig_fmt.term.success());
+            try testing.expectEqual(std.process.Child.Term.success, zig_fmt.term);
             try testing.expectEqualStrings(zig_fmt_output, text);
         },
         .failed => |message| {
-            try testing.expect(!zig_fmt.term.success());
+            try testing.expect(!zig_fmt.term.eql(.success));
             const expected = try withoutPathPrefixes(gpa, zig_fmt.stderr, name);
             defer gpa.free(expected);
             try testing.expectEqualStrings(expected, message);
